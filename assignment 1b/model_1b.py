@@ -108,6 +108,3 @@ math_model()
 run_sensitivity = False
 if run_sensitivity:
     sensitivity_results = sensitivity_analysis(math_model)
-
-# Time-based demand integration 
-#   -> advice to focus on certain flight or aircraft types in an itereative/future process
