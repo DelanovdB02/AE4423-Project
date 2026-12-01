@@ -20,11 +20,14 @@ import math
 import pandas as pd
 import gurobipy as gp
 from gurobipy import GRB
+from pathlib import Path
+
+
 
 # =============================================================================
 # 1. DATA
 # =============================================================================
-EXCEL_FILE = "1a_DemandGroup4.xlsx"       # adapt path if needed
+EXCEL_FILE = Path(__file__).resolve().with_name("1a_DemandGroup4.xlsx") 
 SHEET      = "Group 4"
 HUB_ICAO   = "LEMF"                    # Madrid
 
@@ -48,7 +51,7 @@ AC_DATA = {
     #      speed seats TAT  charge range  rwy   lease   CX    cT    cF   battery  BT
     1: dict(sp=550, s=45,  TAT=25, CH=0,  R=1500, RWmin=1400, LC=15000, CX=300,  cT=750,  cF=1.00, G=0,    BT=12),
     2: dict(sp=820, s=70,  TAT=35, CH=0,  R=3300, RWmin=1600, LC=34000, CX=600,  cT=775,  cF=2.00, G=0,    BT=12),
-    3: dict(sp=850, s=150, TAT=45, CH=0,  R=6300, RWmin=1800, pLC=80000, CX=1250, cT=1400, cF=3.75, G=0,    BT=10),
+    3: dict(sp=850, s=150, TAT=45, CH=0,  R=6300, RWmin=1800, LC=80000, CX=1250, cT=1400, cF=3.75, G=0,    BT=10),
     4: dict(sp=350, s=20,  TAT=20, CH=30, R=400,  RWmin=750, LC=10000,  CX=90,  cT=750,  cF=0,    G=2130, BT=9),  # electric (placeholder)
     5: dict(sp=480, s=48,  TAT=25, CH=45, R=1000,  RWmin=950, LC=16000, CX=120,  cT=700,  cF=0,    G=8216, BT=9),  # electric (placeholder)
 }
