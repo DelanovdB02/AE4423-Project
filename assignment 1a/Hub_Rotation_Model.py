@@ -7,10 +7,10 @@ from openpyxl import *
 from time import *
 import math
 import matplotlib.pyplot as plt
-
 from pathlib import Path
 
-EXCEL_FILE = Path(__file__).resolve().parent.parent / "data" / "1a_DemandGroup4.xlsx"
+
+EXCEL_FILE = Path(__file__).resolve().with_name("1a_DemandGroup4.xlsx") 
 SHEET      = "Group 4"
 HUB_ICAO   = "LEMF"
 LF, ALPHA  = 0.8, 0.8           # max load factor, revenue multiplier for transfer pax
