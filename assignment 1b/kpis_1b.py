@@ -10,6 +10,8 @@ from initialization_1b import (
     P_alt, b
 )
 
+import matplotlib.pyplot as plt
+
 
 def compute_kpis(model, t):
     KPI = {}
@@ -86,7 +88,30 @@ def compute_kpis(model, t):
 
     return KPI
 
-# Automated KPI output
+def plots(KPI):
+    # Total passenger distribution
+    original = KPI['travelling'] - KPI['recaptured']
+
+    labels = ['Original itinerary', 'Recaptured', 'Rejected', 'Spilled']
+    values = [original, KPI['recaptured'], KPI['rejected'], KPI['spilled']]
+    colors = ['#8EBAE5', '#91D6A3', '#F6BD83', '#E99A9A']
+
+    plt.figure(figsize=(9, 3))
+    left = 0
+
+    for label, value, color in zip(labels, values, colors):
+        plt.barh('Passenger demand', value, left=left, color=color,
+                label=f'{label}: {value:,.0f}')
+        left += value
+
+    plt.xlabel('Number of passengers')
+    plt.title('Passenger Distribution')
+    plt.legend(loc='upper center', bbox_to_anchor=(0.5, -0.5), ncol=2)
+    plt.tight_layout()
+    plt.savefig('plots/passenger_distribution.png', dpi=300, bbox_inches='tight')
+    plt.show()
+
+
 def kpis(KPI):
 
     print("\n--- Passengers ---")

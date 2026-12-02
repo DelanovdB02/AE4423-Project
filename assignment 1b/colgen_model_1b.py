@@ -28,7 +28,7 @@ from initialization_1b import (
     P_alt, b
 )
 
-from kpis_1b import compute_kpis, kpis
+from kpis_1b import compute_kpis, kpis, plots
 from validation import validate_pax, validate_cap, sensitivity_analysis
 
 
@@ -163,7 +163,7 @@ def column_generation(verbose=True):
                 print("Maximum number of iterations reached")
             break
 
-        # Add new columns
+        # Add new columns (in iteration x)
         for p, r in new_columns:
 
             coeffs = [
@@ -212,16 +212,28 @@ def column_generation(verbose=True):
             print(f"Initial columns: {initial_columns}")
             print(f"Final columns: {len(C)}")
             print(f"Iterations: {iteration}")
-
+            
             # Decision variables: first 5 itineraries
             print("\nDecision Variables: First 5 Itineraries")
+
             for p in list(P)[:5]:
-                print(f"Original itinerary {p}:")
+
+                reassigned = sum(
+                    t[p, r].X for r in P_alt[p]
+                    if r != -1 and (p, r) in t
+                )
+
+                spilled = t[p, -1].X
+                remaining = D[p] - reassigned - spilled
+
+                print(f"\nOriginal itinerary {p} (Demand: {D[p]:.0f})")
+                print(f"  Remaining on original: {remaining:.2f}")
+
                 for r in P_alt[p]:
                     if (p, r) in t:
-                        print(f"t[{p}, {r}] = {t[p, r].X:.2f}")
-                    else:
-                        print(f"t[{p}, {r}] = 0")
+                        print(f"  Reassigned to {r}: {t[p, r].X:.2f}")
+
+                print(f"  Spilled: {spilled:.2f}")
 
             # Dual variables: first 5 flights
             print("\nCapacity Dual Variables: First 5 Flights")
@@ -230,6 +242,7 @@ def column_generation(verbose=True):
 
             # KPIs
             kpis(KPI)
+            plots(KPI)
 
             # Model validation
             validate_pax(KPI)
