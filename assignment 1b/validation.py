@@ -1,3 +1,10 @@
+"""
+Group 4 - Group members: 
+ - Name: Ties Timmerman       | Student-ID: [ID 1]
+ - Name: Tristan Roussou      | Student-ID: 4721640
+ - Name: Delano van den Bosch | Student-ID: 6127444
+"""
+
 
 from initialization_1b import L, P, D, CAP, b, Q, delta
 from kpis_1b import compute_kpis

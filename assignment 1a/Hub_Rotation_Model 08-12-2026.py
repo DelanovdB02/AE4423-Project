@@ -1,6 +1,10 @@
 # #=============================================================================================================================
 # # Code for the Hub-and-spoke fleet & network problem with aircraft ROTATIONS (AE4423 Assignment 1, Question 1A)
 # # Hub: Madrid (LEMF) - Southern Star - Group 4
+# # Group members: 
+# # - Name: Ties Timmerman       | Student-ID: [ID 1]
+# # - Name: Tristan Roussou      | Student-ID: 4721640
+# # - Name: Delano van den Bosch | Student-ID: 6127444
 # #=============================================================================================================================
 from gurobipy import *
 from openpyxl import *

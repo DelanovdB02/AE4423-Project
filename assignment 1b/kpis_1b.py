@@ -2,6 +2,11 @@
 """
 KPIs are shared by model_1b.py and colgen_1b.py
 Input of KPI equals the value of t[p,r]
+
+Group 4 - Group members: 
+ - Name: Ties Timmerman       | Student-ID: [ID 1]
+ - Name: Tristan Roussou      | Student-ID: 4721640
+ - Name: Delano van den Bosch | Student-ID: 6127444
 """
 
 from initialization_1b import (

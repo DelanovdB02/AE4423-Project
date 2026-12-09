@@ -1,6 +1,11 @@
 """
 Passenger Mix Flow full Leg-Based Model Formulation
 
+Group 4 - Group members: 
+ - Name: Ties Timmerman       | Student-ID: [ID 1]
+ - Name: Tristan Roussou      | Student-ID: 4721640
+ - Name: Delano van den Bosch | Student-ID: 6127444
+
 Structure:
 1. Data loading
 2. Parameters

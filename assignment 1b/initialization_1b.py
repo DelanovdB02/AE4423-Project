@@ -3,6 +3,10 @@ Passenger Mix Flow
 
 The airline has a daily flight schedule (as created in 1a, data retreived) for which we want to study the best passenger mix flow to maximize revenue.
 
+Group 4 - Group members: 
+ - Name: Ties Timmerman       | Student-ID: [ID 1]
+ - Name: Tristan Roussou      | Student-ID: 4721640
+ - Name: Delano van den Bosch | Student-ID: 6127444
 -------------------
 
 The goal of the second assignment is to identify the best mix of passengers from each itinerary to carry on each flight leg.
