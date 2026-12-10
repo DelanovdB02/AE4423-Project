@@ -52,7 +52,7 @@ def math_model(verbose=True):
                     vtype=GRB.CONTINUOUS, name = 't')
 
     # Objective function
-        # Minimize the lost revenue of reallocation
+        # Minimize the lost revenue of reallocation                         # Eq. 35
     model.setObjective(gp.quicksum(
         (fare[p] - b[p,r]*fare[r]) * t[p, r]
         for p in P for r in P_alt[p]),
@@ -64,14 +64,14 @@ def math_model(verbose=True):
             # If there is capacity surplus in flight i, pax can be recaptured (Qi - CAPi < 0)
 
     for i in L:
-        model.addConstr(
+        model.addConstr(                                                    # Eq. 36
             gp.quicksum(
                 delta[i, p] * t[p, r]
                 for p in P
                 for r in P_alt[p]
             )
             -
-            gp.quicksum(
+            gp.quicksum(                                                    
                 delta[i, p] * b[r, p] * t[r, p]
                 for r in P
                 for p in P_alt[r]
@@ -81,7 +81,7 @@ def math_model(verbose=True):
         )
 
         # C2: Number of pax must be lower than demand
-    for p in P:
+    for p in P:                                                             # Eq. 37
         model.addConstr(
             gp.quicksum(t[p, r] for r in P_alt[p])
                         <= D[p],

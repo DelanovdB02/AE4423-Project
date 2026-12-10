@@ -127,7 +127,7 @@ for i in L:
 
 
 # ---- 4. Calculate Unconstrained flight demand ----- #
-
+# Corresponds to the flight demand parameter in Equation 36
 # Q[i] = total demand wanting to use flight i (sum of D[p] times delta[i,p])
 Q = {}
 
@@ -166,7 +166,7 @@ for _, row in itin.iterrows():
 
     itin_duration[p] = arrival - itin_dep[p]
 
-# Recapture rate
+# Calculate recapture rate b[p,r] (Equation 32)
 b = {}
 
 for p in P:
@@ -175,10 +175,10 @@ for p in P:
             b[p,r] = 1
             continue
 
-      # Base refusal rate
+      # Base refusal rate: 10% (Equation 32)
       refusal_rate = 0.1
 
-      # Refusal due to departure time differences
+      # Departure time difference and associated penalty (Equation 33)
       dep_diff = abs(itin_dep[r] - itin_dep[p]) / 60
       
       if  1 <= dep_diff <= 3:
@@ -186,73 +186,11 @@ for p in P:
       elif dep_diff > 3:
             refusal_rate += 0.2
         
-      # Refusal if journey time more than 2 hours longer
+      # Journey duration difference and associated penalty (Equation 34)
       duration_diff = (itin_duration[r] - itin_duration[p]) / 60
 
       if duration_diff > 2:
           refusal_rate += 0.3
 
+      # Final recapture rate (Equation 32)
       b[p, r] = 1 - refusal_rate
-
-# # ---- Check code (with chat) ----- #
-# print("\n--- FLIGHT CAPACITY AND DEMAND ---")
-
-# for i in L:
-#     print(
-#         f"Flight {i}: "
-#         f"Capacity = {CAP[i]}, "
-#         f"Demand = {Q[i]}, "
-#         f"Excess demand = {Q[i] - CAP[i]}"
-#     )
-
-
-# print("\n--- FLIGHT-ITINERARY INCIDENCE MATRIX ---")
-
-# delta_table = pd.DataFrame(
-#     [[delta[i, p] for p in P] for i in L],
-#     index=L,
-#     columns=P
-# )
-
-# print(delta_table)
-
-# # Number of flights per itinerary
-# print(delta_table.sum(axis=0).value_counts()) # Check if itinerary has one flight, and if it is consistent with incidence matrix & itinerary data
-
-
-
-
-
-# ------------------------------------------------------------------ #
-# ----- Initial plot on schedule ------- #
-
-# flights['Arrival_dt'] = pd.to_datetime(flights['Arrival'], format='mixed')
-# flights['Departure_dt'] = pd.to_datetime(flights['Departure'], format='mixed')
-
-# flights['Arrival_hour'] = flights['Arrival_dt'].dt.hour + flights['Arrival_dt'].dt.minute / 60
-# flights['Departure_hour'] = flights['Departure_dt'].dt.hour + flights['Departure_dt'].dt.minute / 60
-
-# flights = flights.sort_values('Departure_hour').reset_index(drop=True)
-
-# fig, ax = plt.subplots(figsize=(16, 8))
-
-# for i, row in flights.iterrows():
-#     ax.barh(
-#         y=i,
-#         width=row['Departure_hour'] - row['Arrival_hour'],
-#         left=row['Arrival_hour'],
-#         height=2
-#     )
-# start = int(max(0,flights['Departure_hour'].min()-1))
-
-# ax.set_xlim(start, 24)
-# ax.set_xticks(range(start,25))
-# ax.set_xticklabels(f'{h:02d}:00' for h in range(start, 25))
-# ax.set_xlabel('Time of day')
-# ax.set_title('Flight Schedule per Day')
-# ax.yaxis.set_visible(False)
-# plt.tight_layout()
-# plt.show()
-
-# -------------------------------------------------------------------- #
-

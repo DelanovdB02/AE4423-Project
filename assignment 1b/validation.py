@@ -9,13 +9,12 @@ Group 4 - Group members:
 from initialization_1b import L, P, D, CAP, b, Q, delta
 from kpis_1b import compute_kpis
 
-
+# Sanity checks
 def validate_pax(KPI):
     if KPI['total_demand'] != KPI['travelling'] + KPI['lost']:
         print("Total demand invalid")
     if KPI['lost'] != KPI['spilled'] + KPI['rejected']:
         print("Total lost invalid")
-
 
 def validate_cap(KPI, L):
     if KPI['flights_full'] >= len(L):
@@ -26,8 +25,7 @@ def validate_cap(KPI, L):
         print("Total seat capacity violated")
 
 
-# Used ChatGPT for sensitivity initialization with code prompt on the three scenarios.
-
+# Used ChatGPT iteratively for sensitivity initialization with code prompt on the three scenarios.
 def sensitivity_analysis(math_model):
 
     # Save original parameters
