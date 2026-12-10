@@ -52,7 +52,6 @@ The following steps are taken:
 
 ------
 
-
 Example: in this triangle route, could a passenger enter at j and exit at n?
 
 
@@ -77,6 +76,7 @@ demand = pd.read_excel('data/1a_DemandGroup4.xlsx', sheet_name = 1, index_col = 
 airport = pd.read_excel('data/1a_DemandGroup4.xlsx', sheet_name = 2, index_col = 0)
 print(demand.head())
 print(airport.head())
+
 
 # In de ZIP1 is er ook een file 'pop' die population per stad en land heeft met gdp per capita, enig idee waar dat voor is?
 
