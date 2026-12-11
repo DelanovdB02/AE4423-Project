@@ -1,6 +1,6 @@
 """
 Group 4 - Group members: 
- - Name: Ties Timmerman       | Student-ID: [ID 1]
+ - Name: Ties Timmerman       | Student-ID: 5636965
  - Name: Tristan Roussou      | Student-ID: 4721640
  - Name: Delano van den Bosch | Student-ID: 6127444
 """
