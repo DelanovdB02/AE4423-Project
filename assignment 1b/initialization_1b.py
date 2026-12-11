@@ -4,7 +4,7 @@ Passenger Mix Flow
 The airline has a daily flight schedule (as created in 1a, data retreived) for which we want to study the best passenger mix flow to maximize revenue.
 
 Group 4 - Group members: 
- - Name: Ties Timmerman       | Student-ID: [ID 1]
+ - Name: Ties Timmerman       | Student-ID: 5636965
  - Name: Tristan Roussou      | Student-ID: 4721640
  - Name: Delano van den Bosch | Student-ID: 6127444
 -------------------
@@ -43,15 +43,17 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 # ---- 1. Data initialization ----- #
+import glob
+file = glob.glob('data/Group_*.xlsx')[0]
 
-flights = pd.read_excel('data/1b_Group_4.xlsx', sheet_name = 0)
-itin = pd.read_excel('data/1b_Group_4.xlsx', sheet_name = 1)
+flights = pd.read_excel(file, sheet_name = 0)
+itin = pd.read_excel(file, sheet_name = 1)
 
 flights = flights.rename(columns={
     "Flight No.": "flight_id",
     "Capacity": "capacity",
     "Departure": "departure_time",
-    "Arrival": "arrival_time",
+    "Ready": "arrival_time",
     "Destination": "destination",
     "Origin": "origin"
 })

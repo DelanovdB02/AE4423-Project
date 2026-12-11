@@ -14,8 +14,10 @@ Documents
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Setup assignment 1b:
 
+-->> Put right data-file in 'data' folder in format: Group_*.xlsx and run model_1b.py and column_generation_1b.py.
+
 Data:
-    1. 1b_Group_4.xlsx has data on:
+    1. Group_{}.xlsx has data on:
         - Flights       : tbd
         - Itineraries   : tbd
 
