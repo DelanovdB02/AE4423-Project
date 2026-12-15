@@ -82,7 +82,7 @@ D = dict(zip(P, itin["demand"]))
 # Fare per itinerary
 fare = dict(zip(P, itin["fare"]))
 
-   # Fictitious itinerary of 0
+   # Fictitious itinerary of 0 -> Corresponds to r = 0 in the mathematical formulation
 fare[-1] = 0 # fictitious itin has zero fare as no ticket revenue generated (spilled)
 
 
