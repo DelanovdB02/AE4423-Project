@@ -291,8 +291,74 @@ def Hub_Problem(A, q, h, d, R, legs_of, e):
     model.optimize()
 
     check_model_status(model)
-    print_model_result(model, A, q, h, R, legs_of, feas, x, w, z, AC, Trk, revenue, op_cost, lease_cost)
+    print_model_result(model, A, q, h, R, legs_of, feas, x, w, z, AC, Trk, revenue, op_cost, lease_cost)\
 
+    # ========================================================
+    # Detailed output of selected aircraft rotations
+    # ========================================================
+
+    print("\nDETAILED ROTATION RESULTS\n")
+
+    print(f"{'Rotation':<32} {'Type':>5} {'Freq.':>6} "
+          f"{'Legs':>6} {'Dist. [km]':>12} "
+          f"{'Time [h]':>10} {'Cost [EUR/w]':>14}")
+
+    print("-" * 95)
+
+    total_rotations = 0
+    total_legs = 0
+    total_distance = 0
+    total_time = 0
+    total_cost = 0
+
+    for (n, k) in feas:
+
+        if z[n, k].X > 0.5:
+
+            rotation = " - ".join(A[i].Icao for i in R[n])
+            frequency = round(z[n, k].X)
+
+            # Weekly number of flight legs
+            legs = len(legs_of[n]) * frequency
+
+            # Distance and time per rotation
+            distance = sum(d[i, j] for i, j in legs_of[n])
+            time = Trk[n, k]
+
+            # Weekly operating costs
+            cost = Crk[n, k] * frequency
+
+            print(f"{rotation:<32} {k:>5} {frequency:>6} "
+                  f"{legs:>6} {distance:>12,.0f} "
+                  f"{time:>10.2f} {cost:>14,.0f}")
+
+            # Weekly totals (before rounding)
+            total_rotations += frequency
+            total_legs += legs
+            total_distance += distance * frequency
+            total_time += time * frequency
+            total_cost += cost
+
+    print("-" * 95)
+
+    print(f"{'Weekly total':<32} {'':>5} "
+          f"{total_rotations:>6} {total_legs:>6} "
+          f"{total_distance:>12,.0f} {total_time:>10.2f} "
+          f"{total_cost:>14,.0f}")
+
+    # Calculate seat load factor
+    occupied_seats = sum(x[l].X for l in L) + 2 * sum(w[l].X for l in L)
+
+    available_seats = sum(
+        len(legs_of[n]) * Fleet[k].Seats * z[n, k].X
+        for (n, k) in feas
+    )
+
+    seat_load_factor = occupied_seats / available_seats * 100
+
+    print("Occupied seats:", round(occupied_seats))
+    print("Available seats:", round(available_seats))
+    print("Seat load factor [%]:", round(seat_load_factor, 2))
 
 #=============================================================================================================================
 #  Run the Program
