@@ -16,7 +16,7 @@ Capacity constraints per flight leg and limited unconstrained demand per itinera
 ------------------ 
 
 The following data is used:
-- 1b_Group_4.xlsx
+-Group_4.xlsx
    with an airline daily flight schedule, passenger itineraries and flight pairs
 
 -------------------
@@ -24,7 +24,7 @@ The following data is used:
 The following assumptions are made:
 - 10% of the pax will refuse rescheduling
 - extra 10% will refuse reschedule IF t_dep moves 1-3 hours
-- extra 20% will refuse reschedule IF t_dep moves < 3 hours
+- extra 20% will refuse reschedule IF t_dep moves > 3 hours
 - extra 30% will refuse reschedule IF t_flight increases by > 2 hours
 
 -------------------
@@ -168,7 +168,7 @@ for _, row in itin.iterrows():
 
     itin_duration[p] = arrival - itin_dep[p]
 
-# Calculate recapture rate b[p,r] (Equation 32)
+# Calculate recapture rate b[p,r] (Equation 27)
 b = {}
 
 for p in P:
@@ -177,10 +177,10 @@ for p in P:
             b[p,r] = 1
             continue
 
-      # Base refusal rate: 10% (Equation 32)
+      # Base refusal rate: 10% (Equation 27)
       refusal_rate = 0.1
 
-      # Departure time difference and associated penalty (Equation 33)
+      # Departure time difference and associated penalty (Equation 28)
       dep_diff = abs(itin_dep[r] - itin_dep[p]) / 60
       
       if  1 <= dep_diff <= 3:
@@ -188,11 +188,11 @@ for p in P:
       elif dep_diff > 3:
             refusal_rate += 0.2
         
-      # Journey duration difference and associated penalty (Equation 34)
+      # Journey duration difference and associated penalty (Equation 29)
       duration_diff = (itin_duration[r] - itin_duration[p]) / 60
 
       if duration_diff > 2:
           refusal_rate += 0.3
 
-      # Final recapture rate (Equation 32)
+      # Final recapture rate (Equation 27)
       b[p, r] = 1 - refusal_rate

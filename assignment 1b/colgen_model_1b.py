@@ -49,17 +49,17 @@ tol = 1e-6
 # ------------------------------------------------ #
 def column_generation(verbose=True):
 
-    # RMP: initially only include the spill columns (Equation 42)
+    # RMP: initially only include the spill columns (Equation 37)
     master = gp.Model("Passenger_reallocation_cg")
     master.Params.OutputFlag = int(verbose)
 
-    # Initial columns: fictitious spill itinerary (Equation 42)
+    # Initial columns: fictitious spill itinerary (Equation 37)
     C = [(p, -1) for p in P]
     initial_columns = len(C)
 
     # ---- Define constraints ---- #
 
-    # C1: Flight capacity constraints (Equation 44)
+    # C1: Flight capacity constraints (Equation 39)
     cap_con = {}
     for i in L:
         cap_con[i] = master.addConstr(
@@ -67,7 +67,7 @@ def column_generation(verbose=True):
             name=f"Capacity_{i}"
         )
 
-    # C2: Itinerary demand constraints (Equation 45)
+    # C2: Itinerary demand constraints (Equation 40)
     dem_con = {}
     for p in P:
         dem_con[p] = master.addConstr(
@@ -94,7 +94,7 @@ def column_generation(verbose=True):
 
         column = gp.Column(coeffs, constrs)
 
-        # Decision variable t[p,r] (Equation 46)
+        # Decision variable t[p,r] (Equation 41)
         t[p, r] = master.addVar(
             lb=0,
             obj=fare[p] - b[p, r] * fare[r],
@@ -121,12 +121,12 @@ def column_generation(verbose=True):
             break
 
         # Get dual variables
-        # Flight capacity dual variables: pi[i] >= 0 (Equation 47)        
+        # Flight capacity dual variables: pi[i] >= 0 (Equation 42)        
         pi = {}
         for i in L:
             pi[i] = cap_con[i].Pi
 
-        # Itinerary demand dual variables: sigma[p] <= 0 (Equation 48)
+        # Itinerary demand dual variables: sigma[p] <= 0 (Equation 43)
         sigma = {}
         for p in P:
             sigma[p] = dem_con[p].Pi
@@ -140,22 +140,22 @@ def column_generation(verbose=True):
                 if (p, r) in C:
                     continue
 
-                # Objective coefficient c[p,r] (Equation 40)
+                # Objective coefficient c[p,r] (Equation 35)
                 c = fare[p] - b[p, r] * fare[r]
 
-                # Capacity coefficient a[i,p,r] (Equation 41)
+                # Capacity coefficient a[i,p,r] (Equation 36)
                 a = {}
                 for i in L:
                     a[i] = delta[i, p] - b[p, r] * delta[i, r]
 
-                # Reduced cost calculation (Equation 49)
-                # Equivalent substitution and expanded formulations (Equations 50-51)
+                # Reduced cost calculation (Equation 44)
+                # Equivalent substitution and expanded formulations (Equations 45-46)
                 reduced_cost = (
                     c
                     - sum(a[i] * pi[i] for i in L)
                     - sigma[p]
                 )
-                # Add column if reduced cost is negative (Equation 52)
+                # Add column if reduced cost is negative (Equation 47)
                 if reduced_cost < -tol:
                     new_columns.append((p, r))
 

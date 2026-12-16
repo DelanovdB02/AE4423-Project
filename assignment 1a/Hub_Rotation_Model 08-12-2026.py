@@ -34,7 +34,7 @@ Discussion is made on the inclusion of electric aircraft for the foreseeable fut
 -------------------
 
 The following data is used:
-- 1a_DemandGroup4.xlsx
+-DemandGroup4.xlsx
 
 -------------------
 
@@ -152,7 +152,7 @@ def preprocess(A, h):
     return d, R, legs_of, e
 
 
-#leg cost (Eq. 10-13) and turnaround time at arrival airport j (Eq. 15)
+#leg cost (Eq. 16-19) and turnaround time at arrival airport j (Eq. 21)
 def leg_cost(i, j, k, dist, h):
     F  = Fleet[k]
     CF = 0 if F.Electric else F.cF * FUEL_PRICE / 1.5 * dist
@@ -232,7 +232,7 @@ def print_model_result(model, A, q, h, R, legs_of, feas, x, w, z, AC, Trk, reven
     print('Passengers =', round(pax), '/', round(sum(q.values())), '| via hub =', round(sum(w[l].X for l in w)))
     for k in Fleet:
         hrs = sum(Trk[n, kk] * z[n, kk].X for (n, kk) in feas if kk == k)
-        print(f'Type {k}: {round(AC[k].X)} aircraft, {hrs:.1f} block h/week')
+        print(f'Type {k}: {round(AC[k].X)} aircraft, {hrs:.1f} operational h/week')
     for (n, k) in feas:
         if z[n, k].X > 0.5:
             print(' - '.join(A[i].Icao for i in R[n]), f'type {k}:', round(z[n, k].X), 'x per week')
@@ -242,7 +242,7 @@ def print_model_result(model, A, q, h, R, legs_of, feas, x, w, z, AC, Trk, reven
 #  Optimization of the Model through Gurobi
 #=============================================================================================================================
 def Hub_Problem(A, q, h, d, R, legs_of, e):
-    "Solve the hub-and-spoke rotation problem (Eq. 21-30) using integer programming."
+    "Solve the hub-and-spoke rotation problem (Eq. 1-10) using integer programming."
     N  = range(len(A))
     L  = list(d.keys())
     K  = list(Fleet)
@@ -260,7 +260,7 @@ def Hub_Problem(A, q, h, d, R, legs_of, e):
     z  = model.addVars(feas, lb=0, vtype=GRB.INTEGER, name="z")      # rotations per week
     AC = model.addVars(K, lb=0, vtype=GRB.INTEGER, name="AC")        # fleet size
 
-    # Objective (Eq. 21)
+    # Objective (1)
     revenue    = quicksum(Y[l] * d[l] * (x[l] + ALPHA * w[l]) for l in L)
     op_cost    = quicksum(Crk[n, k] * z[n, k] for (n, k) in feas)
     lease_cost = quicksum(Fleet[k].Lease * AC[k] for k in K)
@@ -272,18 +272,18 @@ def Hub_Problem(A, q, h, d, R, legs_of, e):
             legs_to_rk[l].append((n, k))
 
     for (i, j) in L:
-        model.addConstr(x[i, j] + w[i, j] <= q[i, j], name=f'Demand({i},{j})')                        # Eq. 22
-        model.addConstr(w[i, j] <= q[i, j] * g[i] * g[j], name=f'Transfer({i},{j})')                  # Eq. 23
+        model.addConstr(x[i, j] + w[i, j] <= q[i, j], name=f'Demand({i},{j})')                        # Eq. 2
+        model.addConstr(w[i, j] <= q[i, j] * g[i] * g[j], name=f'Transfer({i},{j})')                  # Eq. 3
         pax = (x[i, j] + (1 - g[j]) * quicksum(w[i, m] for m in N if m != i)
                        + (1 - g[i]) * quicksum(w[m, j] for m in N if m != j))
         model.addConstr(pax <= LF * quicksum(Fleet[k].Seats * z[n, k] for (n, k) in legs_to_rk[i, j]),
-                        name=f'Capacity({i},{j})')                                                    # Eq. 24
+                        name=f'Capacity({i},{j})')                                                    # Eq. 4
 
-    for k in K:                                                                                       # Eq. 25
+    for k in K:                                                                                       # Eq. 5
         model.addConstr(quicksum(Trk[n, kk] * z[n, kk] for (n, kk) in feas if kk == k) <= 7 * Fleet[k].BT * AC[k],
                         name=f'Productivity({k})')
 
-    for j in N:                                                                                       # Eq. 26
+    for j in N:                                                                                       # Eq. 6
         if A[j].Slots is not None:
             model.addConstr(quicksum(sum(1 for (_, jj) in legs_of[n] if jj == j) * z[n, k] for (n, k) in feas)
                             <= A[j].Slots, name=f'Slots({j})')

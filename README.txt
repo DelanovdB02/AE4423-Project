@@ -1,4 +1,6 @@
 # AE4423-Project
+Authors: Ties Timmerman 5636965, Tristan Roussou 4721640 and Delano van den Bosch 6127444 
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
                                         Setup assignment 1a:
@@ -27,6 +29,10 @@ Running the model:
     - Make sure `DemandGroup4.xlsx` is in the expected data location.
     - Run `hub_rotation_model.py`.
 
+The script reads DemandGroup4.xlsx, generates feasible aircraft rotations,
+optimises weekly profit and prints the network, fleet and KPIs.
+Uncomment plot_routes() to generate the aircraft network maps.
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
                                         Setup assignment 1b:
@@ -50,3 +56,6 @@ Documents:
     - `model_1b.py`               : defines, applies and validates the leg-based mathematical model in keypath formulation
     - `column_generation_1b.py`   : defines and applies the CG method based on the RMP
     - `validation_1b.py`          : defines validation measures and scenario building
+
+Set run_sensitivity = True in model_1b.py to run the sensitivity scenarios.
+Keep the plots/ folder available for the Column Generation output figure.
