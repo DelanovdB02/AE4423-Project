@@ -177,7 +177,9 @@ def plot_routes(A, h, R, legs_of, e):
 
     for ax, k in zip(axs, Fleet):
         rots = [n for n in range(len(R)) if e[n, k]]
-        legs = {tuple(sorted(l)) for n in rots for l in legs_of[n]}
+        legs  = {l for n in rots for l in legs_of[n]}     
+        lines = {tuple(sorted(l)) for l in legs}          
+
 
         ax.set_extent(extent, crs=proj)
         ax.add_feature(cfeature.LAND, facecolor="0.95", zorder=0)
@@ -188,7 +190,7 @@ def plot_routes(A, h, R, legs_of, e):
         gl.top_labels = gl.right_labels = False
         gl.xlabel_style = gl.ylabel_style = {"size": 7}
 
-        for (i, j) in legs:
+        for (i, j) in lines:
             ax.plot([A[i].Lon, A[j].Lon], [A[i].Lat, A[j].Lat], color="tab:blue", lw=0.6, alpha=0.6,
                     transform=geo, zorder=2)
         ax.scatter(lons, lats, c="k", s=15, transform=proj, zorder=3)
