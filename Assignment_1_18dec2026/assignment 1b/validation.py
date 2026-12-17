@@ -25,7 +25,7 @@ def validate_cap(KPI, L):
         print("Total seat capacity violated")
 
 
-# Used ChatGPT iteratively for sensitivity initialization with code prompt on the three scenarios.
+# Used ChatGPT iteratively for sensitivity initialization with code prompt on the three scenarios based on model_1b.py.
 def sensitivity_analysis(math_model):
 
     # Save original parameters
