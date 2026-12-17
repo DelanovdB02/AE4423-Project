@@ -7,9 +7,10 @@ SHEET = "Group 4"
 
 HUB_ICAO = "LEMF"
 
-LF = 0.8
+LF = 0.8                    
 FUEL_PRICE = 1.42
 R_EARTH = 6371
+ADD_FLIGHT_TIME = 0.5
 
 TIME_STEP = 6                  # minutes
 HORIZON = 24 * 60              # minutes
@@ -62,7 +63,8 @@ def gc_dist(A, i, j):
 def flight_time(A, aircraft, i, j):
     distance = gc_dist(A, i, j)
 
-    return distance / aircraft.Speed + 0.5 # For landing and TO
+    return distance / aircraft.Speed + ADD_FLIGHT_TIME
+
 
 def feasible_flight():
 
