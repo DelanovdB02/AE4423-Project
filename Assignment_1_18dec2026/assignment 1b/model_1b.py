@@ -2,7 +2,7 @@
 Passenger Mix Flow full Leg-Based Model Formulation
 
 Group 4 - Group members: 
- - Name: Ties Timmerman       | Student-ID: [ID 5636965]
+ - Name: Ties Timmerman       | Student-ID: 5636965
  - Name: Tristan Roussou      | Student-ID: 4721640
  - Name: Delano van den Bosch | Student-ID: 6127444
 
@@ -45,14 +45,15 @@ def math_model(verbose=True):
 
     # Decision variables
         # t[p, r] = number of pax which are originally assigned (or desire) itinereary p 
-        #            but are reassigned to alternative itinerary r. t[p, p] is not included as it would equal x[p,p] (relationship there)
+        # but are reassigned to alternative itinerary r. 
+        # t[p,p] is excluded because passengers remaining on their original itinerary are accounted for implicitly.
 
     t = model.addVars([(p,r) for p in P for r in P_alt[p]],
                     lb = 0,
                     vtype=GRB.CONTINUOUS, name = 't')
 
     # Objective function
-        # Minimize the lost revenue of reallocation                         # Eq. 35
+        # Minimize the lost revenue of reallocation                         # Eq. 30
     model.setObjective(gp.quicksum(
         (fare[p] - b[p,r]*fare[r]) * t[p, r]
         for p in P for r in P_alt[p]),
@@ -64,7 +65,7 @@ def math_model(verbose=True):
             # If there is capacity surplus in flight i, pax can be recaptured (Qi - CAPi < 0)
 
     for i in L:
-        model.addConstr(                                                    # Eq. 36
+        model.addConstr(                                                    # Eq. 31
             gp.quicksum(
                 delta[i, p] * t[p, r]
                 for p in P
@@ -81,7 +82,7 @@ def math_model(verbose=True):
         )
 
         # C2: Number of pax must be lower than demand
-    for p in P:                                                             # Eq. 37
+    for p in P:                                                             # Eq. 32
         model.addConstr(
             gp.quicksum(t[p, r] for r in P_alt[p])
                         <= D[p],
