@@ -20,8 +20,11 @@ from pathlib import Path
 import math
 import pandas as pd
 
-EXCEL_FILE = Path(__file__).resolve().parent.parent / "data" / "DemandGroup4.xlsx"
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+EXCEL_FILE = DATA_DIR / "DemandGroup4.xlsx"
 SHEET = "Group 4"
+COEF_FILE = DATA_DIR / "HourCoefficients.xlsx"
+OUT_DIR = Path(__file__).resolve().parent.parent / "results"
 
 HUB_ICAO = "LEMF"
 
@@ -67,7 +70,15 @@ Fleet = {
     3: Aircraft(850, 150, 45, 6300, 1800, 5710, 560, 630, 1.70, 2)
 }
 
+class State:
+    """One entry of the DP table = the solution of the sub-problem at node (airport, t)."""
+    __slots__ = ("profit", "next_node", "demand", "spare")
 
+    def __init__(self, profit=-10000000, next_node=None, demand=None, spare=0.0):
+        self.profit = profit          # best profit from this node until the end of the day
+        self.next_node = next_node    # (airport, t) of the next node on the best path
+        self.demand = demand          # remaining demand [hour, i, j] after this path\
+        self.spare = spare            # spare seats on that next flight
 
 # ----------------------
 # Data loading & reading
