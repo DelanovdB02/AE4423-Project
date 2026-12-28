@@ -110,26 +110,61 @@ def feasible_flight():
 #----------
 
 def flight_cost():
-    """Appendix C"""
+    """Appendix C
+    - de kosten van het vliegtuig per vlucht per leg vertaald
+    - Deze zijn standaard per leg en moet je dus uiteindelijk aftrekken van de revenue
+        van de passagiers die je hebt berekend in de functie pax_revenue
+    
+    """
 
 
 def pax_revenue():
-    """Appendix B"""
+    """Appendix B
+    - de opbrengst per passagier per vlucht
+    - hier kom je op door de demand per leg per uur met de hourcoefficient te vermenigvuldinge
+        en dan zie je hoeveel een vlucht opbrengt per uur op een leg
+    -
+    """
 
 def demand_handling():
-    """Appendix A"""
+    """Appendix A
+    - de vraag per leg per uur
+    - hier ook in verwerken dat als er ruimte is op een vlucht dat je de vraag 
+        van de volgende vlucht kan meenemen
+    """
+
+    """
+    stap 1: bepaal mogelijke routes per vliegtuig type
+    stap 2: bepaal de vraag per route per uur
+    stap 3: bepaal de opbrengst per route per uur
+    stap 4: bepaal de kosten per route per uur
+    stap 5: bepaal de winst per route per uur
+    stap 6: ga door naar dynamic programming en bepaal de optimale route per vliegtuig type
+    """
 
 # -------------------
 # Dynamic programming
 # -------------------
 def solve_dp_one_aircraft():
-    """"Lecture 7 loop"""
+    """"Lecture 7 loop
+    - stap 1: neem de informatie uit de hier boven gestelde definities
+    - stap 2: bepaal per vliegtuig type de optimale route d.m.v. dynamic programming, dus terugredeneren
+        per luchthaven en de intermediate opbrengsten per vlucht opslaan, 
+        dus negeer op dat moment nog even de andere vliegtuigen.
+        Neem hierbij de gitlab van de stagecoach als voorbeeld.
+    - stap 3: Verwerk dat dit vliegtuig daadwerkelijk minstens 8 uur onderweg is vandaag
+    - stap 4: Optimaliseer de beste route voor 1 vliegtuig type en sla deze op in een lijst of dictionary
+    - stap 4: herhaal dit voor alle vliegtuig types 
+    
+    """
 
 # ----------
 # Fleet loop
 # ----------
 def fleet_loop_dp():
-    """"Lecture 7 loop"""
+    """"Lecture 7 loop
+    idk yet
+    """
 
 # -------------
 # Outputs & KPI
