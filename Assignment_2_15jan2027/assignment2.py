@@ -7,8 +7,8 @@ Structure (follows 'stagecoach' example):
              flight arc  (a,t) -> (a+1,t+block)   hub and spoke only
     State  = best profit yet, next node, demand remaining, + info on next
              flight for transfer pax
-    Solve  = backward recursion from (hub,T) to (hub,0), maximise profit
-    Fleet  = outer loop: run the DP per aircraft, remove carried demand, repeat
+    Solve  = backward recursion from destination to hub and maximise profit
+    Fleet  = run the DP per aircraft in loop
 
 Group members:    
  - Name: Ties Timmerman       | Student-ID: 5636965
