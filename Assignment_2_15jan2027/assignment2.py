@@ -70,6 +70,11 @@ Fleet = {
     3: Aircraft(850, 150, 45, 6300, 1800, 5710, 560, 630, 1.70, 2)
 }
 
+class Solution:
+    """One entry of the DP table = the solution of the sub-problem at node (airport, t)."""
+    __slots__ = ("profit", "next_node", "demand", "spare", "legs")
+
+    def __init__(self, profit=-math.inf, next_node=None, demand=None, spare=0.0, legs = None):
 class State:
     """One entry of the DP table = the solution of the sub-problem at node (airport, t)."""
     __slots__ = ("profit", "next_node", "demand", "spare")
@@ -79,6 +84,7 @@ class State:
         self.next_node = next_node    # (airport, t) of the next node on the best path
         self.demand = demand          # remaining demand [hour, i, j] after this path\
         self.spare = spare            # spare seats on that next flight
+        self.legs = legs if legs is not None else [] # optimal flight sequence from current node
 
 # ----------------------
 # Data loading & reading
@@ -111,6 +117,13 @@ def flight_time(A, aircraft, i, j):
 
     return distance / aircraft.Speed + ADD_FLIGHT_TIME
 
+def block_steps(A, aircraft, i, j):
+    """Calculate the total flight time and turnaround time in time steps."""
+    total_time = flight_time(A, aircraft, i, j) + aircraft.TAT
+    return math.ceil(total_time * 60 / TIME_STEP)
+
+def feasible_flight():
+    """Hub-&-Spoke only / within range / runway lengths"""
 
 def feasible_flight():
     """
@@ -129,6 +142,7 @@ def flight_cost():
     - de kosten van het vliegtuig per vlucht per leg vertaald
     - Deze zijn standaard per leg en moet je dus uiteindelijk aftrekken van de revenue
         van de passagiers die je hebt berekend in de functie pax_revenue
+
     
     """
 
@@ -157,21 +171,182 @@ def demand_handling():
     stap 6: ga door naar dynamic programming en bepaal de optimale route per vliegtuig type
     """
 
+def flight_valuation(A, aircraft, cap, i, j, time, demand, next_leg=None, next_spare=0):
+    """Calculate profit of a flight, allocating direct passengers first"""
+
+    # Allocate direct and transfer passengers
+    direct, transfer, demand = demand_handling()
+    revenue = pax_revenue()
+    cost = flight_cost()
+
+    # Remaining seats after direct passengers ONLY (still to implement the recourse type)
+    spare = cap - direct
+    profit = revenue - cost
+
+    return profit, demand, direct, transfer, spare
+
 # -------------------
 # Dynamic programming
 # -------------------
-def solve_dp_one_aircraft():
-    """"Lecture 7 loop
-    - stap 1: neem de informatie uit de hier boven gestelde definities
-    - stap 2: bepaal per vliegtuig type de optimale route d.m.v. dynamic programming, dus terugredeneren
-        per luchthaven en de intermediate opbrengsten per vlucht opslaan, 
-        dus negeer op dat moment nog even de andere vliegtuigen.
-        Neem hierbij de gitlab van de stagecoach als voorbeeld.
-    - stap 3: Verwerk dat dit vliegtuig daadwerkelijk minstens 8 uur onderweg is vandaag
-    - stap 4: Optimaliseer de beste route voor 1 vliegtuig type en sla deze op in een lijst of dictionary
-    - stap 4: herhaal dit voor alle vliegtuig types 
+# def solve_dp_one_aircraft():
+#     """"Lecture 7 loop
+#     - stap 1: neem de informatie uit de hier boven gestelde definities
+#     - stap 2: bepaal per vliegtuig type de optimale route d.m.v. dynamic programming, dus terugredeneren
+#         per luchthaven en de intermediate opbrengsten per vlucht opslaan, 
+#         dus negeer op dat moment nog even de andere vliegtuigen.
+#         Neem hierbij de gitlab van de stagecoach als voorbeeld.
+#     - stap 3: Verwerk dat dit vliegtuig daadwerkelijk minstens 8 uur onderweg is vandaag
+#     - stap 4: Optimaliseer de beste route voor 1 vliegtuig type en sla deze op in een lijst of dictionary
+#     - stap 4: herhaal dit voor alle vliegtuig types 
     
-    """
+#     """
+
+class AircraftRoutingSolver:
+    """Aircraft routing solver using dynamic programming by maximum profit path"""
+    # Storing input data
+    def __init__(self, hub, A, aircraft, demand):
+        self.hub = hub
+        self.A = A
+        self.aircraft = aircraft
+        self.demand = demand
+        self.cap = LF * aircraft.Seats
+
+        # Min block time in time steps (8 hours, 80 steps)
+        self.min_block_time = math.ceil(MIN_BLOCK_TIME * 60 / TIME_STEP)
+
+        # Determine spokes to be reached by certain aircraft
+        self.spokes = [s for s in range(len(A)) if s != hub and feasible_flight()]
+
+        # Each airport has a node for each time step
+        self.node = [(s,t) for t in range(N_STEPS + 1) for s in [hub] + self.spokes]
+
+        # Start and end point (start at 0, end at 240)
+        self.start = (hub, 0)
+        self.end = (hub, N_STEPS)
+
+        # DP table: map node to optimal state
+        self.table = {node: Solution() for node in self.nodes for b in range(self.min_block_time + 1)}
+
+    def _get_nodes(self, step):
+        """Get all nodes at the time state"""
+        # Return all possible airports that have node at current time step h[1]
+        return [s for s in self.nodes if s[1] == step]
+
+    def _get_arcs_from(self, node):
+        """"Get all ground & flight arcs from a node to the next"""
+        arcs = [] # list of all arcs
+        airport, time = node
+
+        # Ground arc: aircraft stays at same airport for one single time step (if within steps)
+        if time + 1 <= N_STEPS:
+            arcs.append((airport, time+1, "ground"))
+
+        # Flight arc: aircraft flies from hub to spoke or vice versa
+        destinations = self.spokes if airport == self.hub else [self.hub]
+        for d in destinations:
+            t = time + block_steps()
+            if t <= N_STEPS:
+                arcs.append((d, t, "flight"))
+
+        return arcs
+
+    def _get_optimal_route(self):
+        """Construct optimal route by following the next-node decision, only add flight arcs"""
+        legs = []
+        # Start at initial node
+        cur_node = self.start
+
+        # Start from the hub following optimal decisions
+        while cur_node is not None:
+            state = self.table[cur_node]
+            # Store selected flight (if flight)
+            if state.leg is not None:
+                legs.append(state.leg)
+            # Move to next node on optimal route
+            cur_node = state.next_node
+
+        return legs
+
+
+    def solve(self):
+        """"Solve routing problem using the backward DP"""
+        # Base case, reaching end to end -> hub to hub at end
+        self.table[self.end] = Solution(profit=0.0, demand=self.demand.copy(), legs = [])
+
+        # Backward programming
+        for stage in reversed(range(N_STEPS)):
+            best = {b: Solution() for b in range(self.min_block_time + 1)}
+            # Evaluate every airport the aircraft could go to in CURRENT time stage
+            for node in self._get_nodes(stage):
+                airport, time = node
+
+                # Init best value & action
+                optimal_profit = - math.inf
+                optimal_next_node = None
+                optimal_demand = None
+                optimal_spare = 0.0
+                optimal_legs = []
+
+                # 1. Evaluate all actions
+                # Evaluate waiting at airport or flying to destination
+                for s, t, action in self._get_arcs_from(node):
+                    # Retreives state with best profit
+                    next_node = (s,t)
+                    duration = t - time
+                    # Consider all possible block times of the future route
+                    for future_block in range(self.min_block_steps + 1):
+
+                        destination = self.table[(next_node, future_block)]
+
+                        if destination.profit == -math.inf:
+                            continue
+
+                # Ground arc
+                if action == "ground":
+                    current_block = future_block
+                    # All remain unchanged. Profit is equal to future profit form previous step.
+                    profit = destination.profit
+                    demand = destination.demand
+                    spare = destination.spare
+                    legs = destination.legs
+
+                # Flight arc
+                    # Calculate immediate profit + future profit from destination state (V(i,t) = flight_profit(i,j,t) + V(j, t'))
+                elif action == "flight":
+                    current_block = min(self.min_block_time, future_block + duration)
+
+                    profit = evaluate_flight()
+                    demand = destination.demand.copy()
+                    legs = [leg] + destination.legs.copy()
+                    
+                    # Remove transfer pax from demand:
+                    if transfer > 0:
+                        demand_handling()
+
+                    # Reamining capacity after allocating direct passengers
+                    spare = (self.cap - direct if airport == self.hub
+                             else self.cap - direct - transfer)
+
+                # 2. Choose action maximising immediate & future profit using Bellman principle:
+                if profit > optimal_profit:
+                    optimal_profit = profit
+                    optimal_next_node = next_node
+                    optimal_demand = demand
+                    optimal_spare = spare
+                    optimal_legs = legs
+
+                # 3. Update DP table entry
+                if optimal_next_node is not None:
+                    self.table[node] = Solution(
+                        profit = optimal_profit,
+                        next_node = optimal_next_node,
+                        demand = optimal_demand,
+                        spare = optimal_spare
+                        legs = optimal_legs
+                    )
+        legs = self._get_optimal_route()
+        return(self.table[self.start].profit, self.table[self.start].demand, legs)
+
 
 # ----------
 # Fleet loop
