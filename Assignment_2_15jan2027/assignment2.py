@@ -75,6 +75,11 @@ class Solution:
     __slots__ = ("profit", "next_node", "demand", "spare", "legs")
 
     def __init__(self, profit=-math.inf, next_node=None, demand=None, spare=0.0, legs = None):
+class State:
+    """One entry of the DP table = the solution of the sub-problem at node (airport, t)."""
+    __slots__ = ("profit", "next_node", "demand", "spare")
+
+    def __init__(self, profit=-10000000, next_node=None, demand=None, spare=0.0):
         self.profit = profit          # best profit from this node until the end of the day
         self.next_node = next_node    # (airport, t) of the next node on the best path
         self.demand = demand          # remaining demand [hour, i, j] after this path\
@@ -120,6 +125,13 @@ def block_steps(A, aircraft, i, j):
 def feasible_flight():
     """Hub-&-Spoke only / within range / runway lengths"""
 
+def feasible_flight():
+    """
+    - runway length of the airport must be sufficient for the aircraft type
+    - aircraft range must be sufficient for the distance between the airports
+    
+    Hub-&-Spoke only / within range / runway lengths"""
+
 
 # ---------
 # Economics
@@ -131,6 +143,7 @@ def flight_cost():
     - Deze zijn standaard per leg en moet je dus uiteindelijk aftrekken van de revenue
         van de passagiers die je hebt berekend in de functie pax_revenue
 
+    
     """
 
 
